@@ -160,6 +160,11 @@
             cursor: pointer;
             background-color: #fafafa;
             margin: 10px 0;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
         .drop-zone:hover {
             border-color: #0056b3;
@@ -175,6 +180,17 @@
         }
         .drop-zone.drag-over .drop-default {
             display: none;
+        }
+        .drop-zone.has-file {
+            border-style: solid;
+            border-color: #28a745;
+            background-color: #f0fff4;
+        }
+        .drop-zone.has-file .drop-default {
+            display: none;
+        }
+        .drop-zone.has-file .file-info-inner {
+            display: block;
         }
         .drop-hint {
             display: none;
@@ -193,33 +209,29 @@
             display: none;
         }
         
-        /* 文件信息显示样式 */
-        .file-info {
-            margin-top: 15px;
-            padding: 15px;
-            background-color: #e7f3ff;
-            border-radius: 5px;
-            text-align: left;
+        /* 文件信息显示在上传框内部 */
+        .file-info-inner {
             display: none;
+            text-align: left;
+            width: 100%;
         }
-        .file-info.show {
-            display: block;
-        }
-        .file-info-item {
-            margin: 5px 0;
-            color: #333;
-        }
-        .file-info-item span {
-            font-weight: bold;
-            color: #007bff;
-        }
-        .file-name {
+        .file-info-inner .file-name {
             word-break: break-all;
             color: #333;
             font-weight: bold;
             margin-bottom: 10px;
             padding-bottom: 10px;
             border-bottom: 1px solid #b3d9ff;
+            font-size: 14px;
+        }
+        .file-info-inner .file-info-item {
+            margin: 5px 0;
+            color: #555;
+            font-size: 13px;
+        }
+        .file-info-inner .file-info-item span {
+            font-weight: bold;
+            color: #007bff;
         }
         
         /* 错误提示样式 */
@@ -334,13 +346,14 @@
                     <div class="drop-hint">
                         <p>松开鼠标上传文件</p>
                     </div>
+                    <!-- 文件信息显示在上传框内部 -->
+                    <div class="file-info-inner" id="fileInfoInner1">
+                        <div class="file-name" id="fileName1"></div>
+                        <div class="file-info-item">📅 上传时间: <span id="uploadTime1"></span></div>
+                        <div class="file-info-item">📊 文件大小: <span id="fileSize1"></span></div>
+                    </div>
                 </div>
                 <input type="file" id="audio1" name="audio1" accept=".wav,.mp3,.flac" required class="file-input-hidden">
-                <div class="file-info" id="fileInfo1">
-                    <div class="file-name" id="fileName1"></div>
-                    <div class="file-info-item">📅 上传时间: <span id="uploadTime1"></span></div>
-                    <div class="file-info-item">📊 文件大小: <span id="fileSize1"></span></div>
-                </div>
                 <div class="error-message" id="errorMessage1"></div>
             </div>
             
@@ -356,13 +369,14 @@
                     <div class="drop-hint">
                         <p>松开鼠标上传文件</p>
                     </div>
+                    <!-- 文件信息显示在上传框内部 -->
+                    <div class="file-info-inner" id="fileInfoInner2">
+                        <div class="file-name" id="fileName2"></div>
+                        <div class="file-info-item">📅 上传时间: <span id="uploadTime2"></span></div>
+                        <div class="file-info-item">📊 文件大小: <span id="fileSize2"></span></div>
+                    </div>
                 </div>
                 <input type="file" id="audio2" name="audio2" accept=".wav,.mp3,.flac" required class="file-input-hidden">
-                <div class="file-info" id="fileInfo2">
-                    <div class="file-name" id="fileName2"></div>
-                    <div class="file-info-item">📅 上传时间: <span id="uploadTime2"></span></div>
-                    <div class="file-info-item">📊 文件大小: <span id="fileSize2"></span></div>
-                </div>
                 <div class="error-message" id="errorMessage2"></div>
             </div>
             
@@ -485,14 +499,14 @@
          * @returns {File|null} 返回新选择的文件，如果取消则返回previousFile
          */
         function handleFileSelect(fileInput, index, previousFile) {
-            const fileInfo = document.getElementById('fileInfo' + index);
+            const dropZone = document.getElementById('dropZone' + index);
+            const fileInfoInner = document.getElementById('fileInfoInner' + index);
             const errorMessage = document.getElementById('errorMessage' + index);
             const fileName = document.getElementById('fileName' + index);
             const uploadTime = document.getElementById('uploadTime' + index);
             const fileSize = document.getElementById('fileSize' + index);
             
-            // 隐藏之前的信息和错误
-            fileInfo.classList.remove('show');
+            // 隐藏之前的错误
             errorMessage.classList.remove('show');
             
             if (fileInput.files.length > 0) {
@@ -513,6 +527,8 @@
                         return previousFile;
                     } else {
                         fileInput.value = '';
+                        // 移除has-file类，隐藏文件信息
+                        dropZone.classList.remove('has-file');
                         return null;
                     }
                 }
@@ -532,6 +548,8 @@
                 return previousFile;
             }
             
+            // 没有之前的文件，移除has-file类
+            dropZone.classList.remove('has-file');
             return null;
         }
         
@@ -542,7 +560,7 @@
          * @returns {void}
          */
         function showFileInfo(file, index) {
-            const fileInfo = document.getElementById('fileInfo' + index);
+            const dropZone = document.getElementById('dropZone' + index);
             const fileName = document.getElementById('fileName' + index);
             const uploadTime = document.getElementById('uploadTime' + index);
             const fileSize = document.getElementById('fileSize' + index);
@@ -550,7 +568,9 @@
             fileName.textContent = '📄 ' + file.name;
             uploadTime.textContent = formatTime(new Date());
             fileSize.textContent = formatFileSize(file.size);
-            fileInfo.classList.add('show');
+            
+            // 添加has-file类，显示文件信息，隐藏默认提示
+            dropZone.classList.add('has-file');
         }
         
         /**
