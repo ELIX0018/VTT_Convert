@@ -45,44 +45,55 @@
             border: 1px solid #ddd;
             border-radius: 5px;
         }
-        .position-selector {
-            margin: 15px 0;
-            padding: 15px;
+        .audio-settings-group {
+            margin: 20px 0;
+            padding: 20px;
             border: 1px solid #ddd;
-            border-radius: 5px;
+            border-radius: 8px;
             background-color: #f8f9fa;
         }
-        .position-selector label {
+        .audio-settings-group h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .setting-row {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+        .setting-row label {
             display: inline-block;
-            margin-right: 10px;
+            width: 120px;
             font-weight: bold;
+            color: #555;
+            flex-shrink: 0;
         }
-        .position-selector select {
-            width: 200px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 3px;
-        }
-        .volume-control {
-            margin: 15px 0;
-            padding: 15px;
+        .setting-row select {
+            flex: 1;
+            min-width: 150px;
+            padding: 8px;
             border: 1px solid #ddd;
             border-radius: 5px;
-            background-color: #f8f9fa;
+            background-color: white;
         }
-        .volume-control label {
-            display: inline-block;
-            margin-right: 10px;
-            font-weight: bold;
-        }
-        .volume-control input[type="range"] {
-            width: 200px;
+        .setting-row input[type="range"] {
+            flex: 1;
+            min-width: 150px;
             margin: 0 10px;
         }
         .volume-value {
             display: inline-block;
-            width: 40px;
+            width: 50px;
             text-align: center;
+            font-weight: bold;
+            color: #007bff;
+            background-color: #e7f3ff;
+            padding: 5px;
+            border-radius: 4px;
         }
         .submit-btn {
             background-color: #007bff;
@@ -131,6 +142,92 @@
             margin-top: 30px;
         }
         
+        /* 拖拽上传相关样式 */
+        .drop-zone {
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background-color: #fafafa;
+            margin: 10px 0;
+        }
+        .drop-zone:hover {
+            border-color: #0056b3;
+            background-color: #f0f8ff;
+        }
+        .drop-zone.drag-over {
+            border-color: #28a745;
+            background-color: #e8f5e9;
+            transform: scale(1.02);
+        }
+        .drop-zone.drag-over .drop-hint {
+            display: block;
+        }
+        .drop-zone.drag-over .drop-default {
+            display: none;
+        }
+        .drop-hint {
+            display: none;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .drop-default {
+            color: #666;
+        }
+        .drop-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .file-input-hidden {
+            display: none;
+        }
+        
+        /* 文件信息显示样式 */
+        .file-info {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e7f3ff;
+            border-radius: 5px;
+            text-align: left;
+            display: none;
+        }
+        .file-info.show {
+            display: block;
+        }
+        .file-info-item {
+            margin: 5px 0;
+            color: #333;
+        }
+        .file-info-item span {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .file-name {
+            word-break: break-all;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #b3d9ff;
+        }
+        
+        /* 错误提示样式 */
+        .error-message {
+            color: #dc3545;
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8d7da;
+            border-radius: 5px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        
         /* 移动端优化 */
         @media (max-width: 768px) {
             body {
@@ -142,21 +239,33 @@
             .upload-form {
                 padding: 15px;
             }
-            .position-selector select, .volume-control input[type="range"] {
-                width: 100%;
-                margin-top: 5px;
+            .audio-settings-group {
+                padding: 15px;
             }
-            .volume-control input[type="range"] {
-                margin: 10px 0;
+            .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .setting-row label {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+            .setting-row select,
+            .setting-row input[type="range"] {
+                width: 100%;
+                margin: 5px 0;
+            }
+            .volume-value {
+                align-self: flex-end;
+                margin-top: 5px;
             }
             .submit-btn {
                 width: 100%;
                 padding: 15px;
                 font-size: 18px;
             }
-            .position-selector label, .volume-control label {
-                display: block;
-                margin-bottom: 5px;
+            .drop-zone {
+                padding: 20px;
             }
         }
         
@@ -173,7 +282,7 @@
             .file-input small {
                 font-size: 12px;
             }
-            .position-selector, .volume-control {
+            .audio-settings-group {
                 padding: 10px;
             }
         }
@@ -195,55 +304,91 @@
         {% endwith %}
         
         <!-- 上传表单 -->
-        <form action="{{ url_for('stereo_merge') }}" method="post" enctype="multipart/form-data" class="upload-form">
+        <form action="{{ url_for('stereo_merge') }}" method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
             <h3>📁 上传音频文件</h3>
             
+            <!-- 音频文件1拖拽上传区域 -->
             <div class="file-input">
                 <label for="audio1">🎵 音频文件 1:</label>
-                <input type="file" id="audio1" name="audio1" accept=".wav,.mp3,.flac" required>
-                <small>支持WAV、MP3、FLAC格式</small>
+                <div class="drop-zone" id="dropZone1" data-input-id="audio1">
+                    <div class="drop-icon">📂</div>
+                    <div class="drop-default">
+                        <p>点击或拖拽文件到此处上传</p>
+                        <small>支持WAV、MP3、FLAC格式</small>
+                    </div>
+                    <div class="drop-hint">
+                        <p>松开鼠标上传文件</p>
+                    </div>
+                </div>
+                <input type="file" id="audio1" name="audio1" accept=".wav,.mp3,.flac" required class="file-input-hidden">
+                <div class="file-info" id="fileInfo1">
+                    <div class="file-name" id="fileName1"></div>
+                    <div class="file-info-item">📅 上传时间: <span id="uploadTime1"></span></div>
+                    <div class="file-info-item">📊 文件大小: <span id="fileSize1"></span></div>
+                </div>
+                <div class="error-message" id="errorMessage1"></div>
             </div>
             
+            <!-- 音频文件2拖拽上传区域 -->
             <div class="file-input">
                 <label for="audio2">🎵 音频文件 2:</label>
-                <input type="file" id="audio2" name="audio2" accept=".wav,.mp3,.flac" required>
-                <small>支持WAV、MP3、FLAC格式</small>
+                <div class="drop-zone" id="dropZone2" data-input-id="audio2">
+                    <div class="drop-icon">📂</div>
+                    <div class="drop-default">
+                        <p>点击或拖拽文件到此处上传</p>
+                        <small>支持WAV、MP3、FLAC格式</small>
+                    </div>
+                    <div class="drop-hint">
+                        <p>松开鼠标上传文件</p>
+                    </div>
+                </div>
+                <input type="file" id="audio2" name="audio2" accept=".wav,.mp3,.flac" required class="file-input-hidden">
+                <div class="file-info" id="fileInfo2">
+                    <div class="file-name" id="fileName2"></div>
+                    <div class="file-info-item">📅 上传时间: <span id="uploadTime2"></span></div>
+                    <div class="file-info-item">📊 文件大小: <span id="fileSize2"></span></div>
+                </div>
+                <div class="error-message" id="errorMessage2"></div>
             </div>
             
-            <!-- 音频1设置 -->
-            <div class="position-selector">
-                <label for="audio1_position">🔊 音频1声道位置:</label>
-                <select id="audio1_position" name="audio1_position">
-                    <option value="left">左声道</option>
-                    <option value="right">右声道</option>
-                    <option value="center">中间声道</option>
-                    <option value="adaptive">自适应</option>
-                    <option value="original">原声</option>
-                </select>
+            <!-- 音频1设置组（合并声道位置和音量） -->
+            <div class="audio-settings-group">
+                <h4>🎵 音频1参数设置</h4>
+                <div class="setting-row">
+                    <label for="audio1_position">🔊 声道位置:</label>
+                    <select id="audio1_position" name="audio1_position">
+                        <option value="left">左声道</option>
+                        <option value="right">右声道</option>
+                        <option value="center">中间声道</option>
+                        <option value="adaptive">自适应</option>
+                        <option value="original">原声</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="audio1_volume">🔊 音量调节:</label>
+                    <input type="range" id="audio1_volume" name="audio1_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio1')">
+                    <span id="audio1_volume_value" class="volume-value">1.0</span>
+                </div>
             </div>
             
-            <div class="volume-control">
-                <label for="audio1_volume">🔊 音频1音量:</label>
-                <input type="range" id="audio1_volume" name="audio1_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio1')">
-                <span id="audio1_volume_value" class="volume-value">1.0</span>
-            </div>
-            
-            <!-- 音频2设置 -->
-            <div class="position-selector">
-                <label for="audio2_position">🔊 音频2声道位置:</label>
-                <select id="audio2_position" name="audio2_position">
-                    <option value="right">右声道</option>
-                    <option value="left">左声道</option>
-                    <option value="center">中间声道</option>
-                    <option value="adaptive">自适应</option>
-                    <option value="original">原声</option>
-                </select>
-            </div>
-            
-            <div class="volume-control">
-                <label for="audio2_volume">🔊 音频2音量:</label>
-                <input type="range" id="audio2_volume" name="audio2_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio2')">
-                <span id="audio2_volume_value" class="volume-value">1.0</span>
+            <!-- 音频2设置组（合并声道位置和音量） -->
+            <div class="audio-settings-group">
+                <h4>🎵 音频2参数设置</h4>
+                <div class="setting-row">
+                    <label for="audio2_position">🔊 声道位置:</label>
+                    <select id="audio2_position" name="audio2_position">
+                        <option value="right">右声道</option>
+                        <option value="left">左声道</option>
+                        <option value="center">中间声道</option>
+                        <option value="adaptive">自适应</option>
+                        <option value="original">原声</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="audio2_volume">🔊 音量调节:</label>
+                    <input type="range" id="audio2_volume" name="audio2_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio2')">
+                    <span id="audio2_volume_value" class="volume-value">1.0</span>
+                </div>
             </div>
             
             <button type="submit" class="submit-btn">🚀 开始合并</button>
@@ -264,17 +409,164 @@
     </div>
     
     <script>
-        // 更新音量显示
+        /**
+         * 更新音量显示值
+         * @param {string} audioId - 音频标识（'audio1' 或 'audio2'）
+         * @returns {void}
+         */
         function updateVolumeDisplay(audioId) {
             const volumeSlider = document.getElementById(audioId + '_volume');
             const volumeValue = document.getElementById(audioId + '_volume_value');
             volumeValue.textContent = volumeSlider.value;
         }
         
-        // 初始化音量显示
+        /**
+         * 格式化文件大小为可读格式
+         * @param {number} bytes - 文件大小（字节）
+         * @returns {string} 格式化后的文件大小字符串
+         */
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        /**
+         * 格式化时间为可读格式
+         * @param {Date} date - 日期对象
+         * @returns {string} 格式化后的时间字符串
+         */
+        function formatTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+        
+        /**
+         * 检查文件扩展名是否合法
+         * @param {string} fileName - 文件名
+         * @returns {boolean} 是否合法
+         */
+        function isValidFileExtension(fileName) {
+            const validExtensions = ['.wav', '.mp3', '.flac'];
+            const fileExtension = fileName.toLowerCase().substring(fileName.lastIndexOf('.'));
+            return validExtensions.includes(fileExtension);
+        }
+        
+        /**
+         * 处理文件选择
+         * @param {HTMLInputElement} fileInput - 文件输入元素
+         * @param {number} index - 音频索引（1 或 2）
+         * @returns {void}
+         */
+        function handleFileSelect(fileInput, index) {
+            const fileInfo = document.getElementById('fileInfo' + index);
+            const errorMessage = document.getElementById('errorMessage' + index);
+            const fileName = document.getElementById('fileName' + index);
+            const uploadTime = document.getElementById('uploadTime' + index);
+            const fileSize = document.getElementById('fileSize' + index);
+            
+            // 隐藏之前的信息和错误
+            fileInfo.classList.remove('show');
+            errorMessage.classList.remove('show');
+            
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                
+                // 检查文件扩展名
+                if (!isValidFileExtension(file.name)) {
+                    errorMessage.textContent = '❌ 不支持的文件格式！请上传WAV、MP3或FLAC格式的音频文件。';
+                    errorMessage.classList.add('show');
+                    fileInput.value = ''; // 清空选择
+                    return;
+                }
+                
+                // 显示文件信息
+                fileName.textContent = '📄 ' + file.name;
+                uploadTime.textContent = formatTime(new Date());
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.classList.add('show');
+            }
+        }
+        
+        /**
+         * 初始化拖拽上传区域
+         * @param {HTMLElement} dropZone - 拖拽区域元素
+         * @param {HTMLInputElement} fileInput - 文件输入元素
+         * @param {number} index - 音频索引（1 或 2）
+         * @returns {void}
+         */
+        function initDropZone(dropZone, fileInput, index) {
+            // 点击拖拽区域触发文件选择
+            dropZone.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // 文件选择变化时处理
+            fileInput.addEventListener('change', function() {
+                handleFileSelect(this, index);
+            });
+            
+            // 拖拽进入
+            dropZone.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.add('drag-over');
+            });
+            
+            // 拖拽离开
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+            });
+            
+            // 拖拽经过
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.add('drag-over');
+            });
+            
+            // 放置文件
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    // 创建DataTransfer对象来设置文件
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(e.dataTransfer.files[0]);
+                    fileInput.files = dataTransfer.files;
+                    
+                    // 触发change事件
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', function() {
+            // 初始化音量显示
             updateVolumeDisplay('audio1');
             updateVolumeDisplay('audio2');
+            
+            // 初始化拖拽上传区域
+            const dropZone1 = document.getElementById('dropZone1');
+            const dropZone2 = document.getElementById('dropZone2');
+            const audio1Input = document.getElementById('audio1');
+            const audio2Input = document.getElementById('audio2');
+            
+            initDropZone(dropZone1, audio1Input, 1);
+            initDropZone(dropZone2, audio2Input, 2);
         });
     </script>
 </body>
