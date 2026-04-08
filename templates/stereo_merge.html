@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: 'Microsoft YaHei', Arial, sans-serif;
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 20px;
             background-color: #f5f5f5;
@@ -45,8 +45,16 @@
             border: 1px solid #ddd;
             border-radius: 5px;
         }
-        .audio-settings-group {
+        
+        /* 音频参数设置容器 - 左右排列 */
+        .audio-settings-container {
+            display: flex;
+            gap: 20px;
             margin: 20px 0;
+        }
+        
+        .audio-settings-group {
+            flex: 1;
             padding: 20px;
             border: 1px solid #ddd;
             border-radius: 8px;
@@ -67,14 +75,14 @@
         }
         .setting-row label {
             display: inline-block;
-            width: 120px;
+            width: 100px;
             font-weight: bold;
             color: #555;
             flex-shrink: 0;
         }
         .setting-row select {
             flex: 1;
-            min-width: 150px;
+            min-width: 120px;
             padding: 8px;
             border: 1px solid #ddd;
             border-radius: 5px;
@@ -82,7 +90,7 @@
         }
         .setting-row input[type="range"] {
             flex: 1;
-            min-width: 150px;
+            min-width: 120px;
             margin: 0 10px;
         }
         .volume-value {
@@ -239,6 +247,13 @@
             .upload-form {
                 padding: 15px;
             }
+            
+            /* 移动端音频参数设置改为上下排列 */
+            .audio-settings-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
             .audio-settings-group {
                 padding: 15px;
             }
@@ -351,43 +366,46 @@
                 <div class="error-message" id="errorMessage2"></div>
             </div>
             
-            <!-- 音频1设置组（合并声道位置和音量） -->
-            <div class="audio-settings-group">
-                <h4>🎵 音频1参数设置</h4>
-                <div class="setting-row">
-                    <label for="audio1_position">🔊 声道位置:</label>
-                    <select id="audio1_position" name="audio1_position">
-                        <option value="left">左声道</option>
-                        <option value="right">右声道</option>
-                        <option value="center">中间声道</option>
-                        <option value="adaptive">自适应</option>
-                        <option value="original">原声</option>
-                    </select>
+            <!-- 音频参数设置容器 - 左右排列 -->
+            <div class="audio-settings-container">
+                <!-- 音频1设置组 -->
+                <div class="audio-settings-group">
+                    <h4>🎵 音频1参数设置</h4>
+                    <div class="setting-row">
+                        <label for="audio1_position">🔊 声道位置:</label>
+                        <select id="audio1_position" name="audio1_position">
+                            <option value="left">左声道</option>
+                            <option value="right">右声道</option>
+                            <option value="center">中间声道</option>
+                            <option value="adaptive">自适应</option>
+                            <option value="original">原声</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label for="audio1_volume">🔊 音量调节:</label>
+                        <input type="range" id="audio1_volume" name="audio1_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio1')">
+                        <span id="audio1_volume_value" class="volume-value">1.0</span>
+                    </div>
                 </div>
-                <div class="setting-row">
-                    <label for="audio1_volume">🔊 音量调节:</label>
-                    <input type="range" id="audio1_volume" name="audio1_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio1')">
-                    <span id="audio1_volume_value" class="volume-value">1.0</span>
-                </div>
-            </div>
-            
-            <!-- 音频2设置组（合并声道位置和音量） -->
-            <div class="audio-settings-group">
-                <h4>🎵 音频2参数设置</h4>
-                <div class="setting-row">
-                    <label for="audio2_position">🔊 声道位置:</label>
-                    <select id="audio2_position" name="audio2_position">
-                        <option value="right">右声道</option>
-                        <option value="left">左声道</option>
-                        <option value="center">中间声道</option>
-                        <option value="adaptive">自适应</option>
-                        <option value="original">原声</option>
-                    </select>
-                </div>
-                <div class="setting-row">
-                    <label for="audio2_volume">🔊 音量调节:</label>
-                    <input type="range" id="audio2_volume" name="audio2_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio2')">
-                    <span id="audio2_volume_value" class="volume-value">1.0</span>
+                
+                <!-- 音频2设置组 -->
+                <div class="audio-settings-group">
+                    <h4>🎵 音频2参数设置</h4>
+                    <div class="setting-row">
+                        <label for="audio2_position">🔊 声道位置:</label>
+                        <select id="audio2_position" name="audio2_position">
+                            <option value="right">右声道</option>
+                            <option value="left">左声道</option>
+                            <option value="center">中间声道</option>
+                            <option value="adaptive">自适应</option>
+                            <option value="original">原声</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label for="audio2_volume">🔊 音量调节:</label>
+                        <input type="range" id="audio2_volume" name="audio2_volume" min="0" max="2" step="0.1" value="1.0" oninput="updateVolumeDisplay('audio2')">
+                        <span id="audio2_volume_value" class="volume-value">1.0</span>
+                    </div>
                 </div>
             </div>
             
@@ -463,9 +481,10 @@
          * 处理文件选择
          * @param {HTMLInputElement} fileInput - 文件输入元素
          * @param {number} index - 音频索引（1 或 2）
-         * @returns {void}
+         * @param {File} previousFile - 之前选择的文件（用于恢复）
+         * @returns {File|null} 返回新选择的文件，如果取消则返回previousFile
          */
-        function handleFileSelect(fileInput, index) {
+        function handleFileSelect(fileInput, index, previousFile) {
             const fileInfo = document.getElementById('fileInfo' + index);
             const errorMessage = document.getElementById('errorMessage' + index);
             const fileName = document.getElementById('fileName' + index);
@@ -483,16 +502,55 @@
                 if (!isValidFileExtension(file.name)) {
                     errorMessage.textContent = '❌ 不支持的文件格式！请上传WAV、MP3或FLAC格式的音频文件。';
                     errorMessage.classList.add('show');
-                    fileInput.value = ''; // 清空选择
-                    return;
+                    
+                    // 如果有之前的文件，恢复它
+                    if (previousFile) {
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(previousFile);
+                        fileInput.files = dataTransfer.files;
+                        // 重新显示之前的文件信息
+                        showFileInfo(previousFile, index);
+                        return previousFile;
+                    } else {
+                        fileInput.value = '';
+                        return null;
+                    }
                 }
                 
                 // 显示文件信息
-                fileName.textContent = '📄 ' + file.name;
-                uploadTime.textContent = formatTime(new Date());
-                fileSize.textContent = formatFileSize(file.size);
-                fileInfo.classList.add('show');
+                showFileInfo(file, index);
+                return file;
             }
+            
+            // 如果没有选择文件（用户取消），恢复之前的文件
+            if (previousFile) {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(previousFile);
+                fileInput.files = dataTransfer.files;
+                // 重新显示之前的文件信息
+                showFileInfo(previousFile, index);
+                return previousFile;
+            }
+            
+            return null;
+        }
+        
+        /**
+         * 显示文件信息
+         * @param {File} file - 文件对象
+         * @param {number} index - 音频索引（1 或 2）
+         * @returns {void}
+         */
+        function showFileInfo(file, index) {
+            const fileInfo = document.getElementById('fileInfo' + index);
+            const fileName = document.getElementById('fileName' + index);
+            const uploadTime = document.getElementById('uploadTime' + index);
+            const fileSize = document.getElementById('fileSize' + index);
+            
+            fileName.textContent = '📄 ' + file.name;
+            uploadTime.textContent = formatTime(new Date());
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
         }
         
         /**
@@ -500,9 +558,10 @@
          * @param {HTMLElement} dropZone - 拖拽区域元素
          * @param {HTMLInputElement} fileInput - 文件输入元素
          * @param {number} index - 音频索引（1 或 2）
+         * @param {Object} fileStore - 存储已选择文件的对象
          * @returns {void}
          */
-        function initDropZone(dropZone, fileInput, index) {
+        function initDropZone(dropZone, fileInput, index, fileStore) {
             // 点击拖拽区域触发文件选择
             dropZone.addEventListener('click', function() {
                 fileInput.click();
@@ -510,7 +569,9 @@
             
             // 文件选择变化时处理
             fileInput.addEventListener('change', function() {
-                handleFileSelect(this, index);
+                const previousFile = fileStore['audio' + index];
+                const newFile = handleFileSelect(this, index, previousFile);
+                fileStore['audio' + index] = newFile;
             });
             
             // 拖拽进入
@@ -559,14 +620,20 @@
             updateVolumeDisplay('audio1');
             updateVolumeDisplay('audio2');
             
+            // 存储已选择的文件，用于取消选择时恢复
+            const fileStore = {
+                audio1: null,
+                audio2: null
+            };
+            
             // 初始化拖拽上传区域
             const dropZone1 = document.getElementById('dropZone1');
             const dropZone2 = document.getElementById('dropZone2');
             const audio1Input = document.getElementById('audio1');
             const audio2Input = document.getElementById('audio2');
             
-            initDropZone(dropZone1, audio1Input, 1);
-            initDropZone(dropZone2, audio2Input, 2);
+            initDropZone(dropZone1, audio1Input, 1, fileStore);
+            initDropZone(dropZone2, audio2Input, 2, fileStore);
         });
     </script>
 </body>
